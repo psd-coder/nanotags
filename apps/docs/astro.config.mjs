@@ -1,12 +1,14 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 import docsTheme from "astro-pigment";
+import umami from "@yeskunall/astro-umami";
 
 const nanoTagsRoot = new URL("../../packages/nanotags", import.meta.url).pathname;
+const DOMAIN = "nanotags.psdcoder.dev";
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://nanotags.psdcoder.dev",
+  site: `https://${DOMAIN}`,
   integrations: [
     docsTheme({
       project: {
@@ -47,6 +49,12 @@ export default defineConfig({
         ],
         extraEntries: "./src/extra-entries.ts",
       },
+    }),
+    umami({
+      id: "251f0b49-dd4b-4501-8c15-da661cebbbc5",
+      endpointUrl: "https://t.psdcoder.dev",
+      trackerScriptName: "p.js",
+      domains: [DOMAIN],
     }),
   ],
   vite: {
