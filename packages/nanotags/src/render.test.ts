@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { render, renderList } from "./render";
 import { createHostWith } from "../tests/utils";
@@ -363,6 +363,47 @@ describe("render", () => {
     expect(container.children).toHaveLength(1);
     expect(container.children[0]?.textContent).toBe("Single");
   });
+});
+
+it.each(["render", "renderList"])("%s updates new elements for explicit undefined", (api) => {
+  const container = createHostWith("");
+  const tpl = makeTpl("<span></span>");
+  const update = vi.fn<(el: Element, item: string | undefined) => void>();
+  const key = () => 0;
+  function draw(data: string | undefined) {
+    if (api === "render") {
+      render(container, tpl, { data, update });
+    } else {
+      renderList(container, tpl, { data: [data], key, update });
+    }
+  }
+
+  draw(undefined);
+  const first = container.firstElementChild;
+  expect(first).not.toBeNull();
+  expect(update).toHaveBeenCalledExactlyOnceWith(first, undefined);
+
+  draw(undefined);
+  expect(container.firstElementChild).toBe(first);
+  expect(update).toHaveBeenCalledTimes(1);
+
+  draw("value");
+  expect(update).toHaveBeenCalledTimes(2);
+  expect(update).toHaveBeenLastCalledWith(first, "value");
+
+  draw(undefined);
+  expect(container.firstElementChild).toBe(first);
+  expect(update).toHaveBeenCalledTimes(3);
+  expect(update).toHaveBeenLastCalledWith(first, undefined);
+
+  renderList(container, tpl, { data: [], key, update });
+  expect(container.firstElementChild).toBeNull();
+  draw(undefined);
+  const recreated = container.firstElementChild;
+  expect(recreated).not.toBe(first);
+  expect(update).toHaveBeenCalledTimes(4);
+  expect(update.mock.lastCall?.[0]).toBe(recreated);
+  expect(update).toHaveBeenLastCalledWith(recreated, undefined);
 });
 
 describe("nested render/renderList", () => {

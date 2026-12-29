@@ -45,8 +45,8 @@ export function renderList<T, E extends Element = Element>(
       elementKeys.set(el, key);
     }
 
-    // Update the element if the data has changed
-    if (elementData.get(el) !== item) {
+    // A missing entry and a stored undefined both read as undefined.
+    if (elementData.get(el) !== item || !elementData.has(el)) {
       update(el as E, item);
       elementData.set(el, item);
     }
@@ -77,10 +77,7 @@ type RenderOptions<T, E extends Element = Element> = {
 };
 
 const tplIds = new WeakMap<HTMLTemplateElement, number>();
-const getId = (() => {
-  let id = 0;
-  return () => id++;
-})();
+let nextId = 0;
 
 export function render<T, E extends Element = Element>(
   container: Element,
@@ -95,7 +92,7 @@ export function render<T, E extends Element = Element>(
     key: () => {
       let id = tplIds.get(template);
       if (id === undefined) {
-        id = getId();
+        id = nextId++;
         tplIds.set(template, id);
       }
       return id;
